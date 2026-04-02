@@ -15,6 +15,34 @@ A tire shop receives periodic invoice PDFs from different brands (for example Mi
 
 This project reduces that cycle to a repeatable data workflow with auditable transformations.
 
+## Sample output (`gold.tire_priced`)
+
+Showing the **final gold table** helps recruiters see the end-to-end contract: same columns for every brand, plus **versioned** pricing rules and a **compute timestamp** for auditability. The screenshot below uses **redaction on money columns** so you can share structure and workflow without publishing real supplier or customer prices—that is a sensible default for a public portfolio.
+
+![Sample rows from gold.tire_priced (Continental SKUs; invoice and channel prices redacted)](docs/images/gold_tire_priced_sample.png)
+
+### How this view is produced from storage
+
+All rows are served from the local **DuckDB** warehouse file `data/warehouse.duckdb` (gitignored). After PDFs are ingested and `silver.tire_master` is updated, the pipeline **rebuilds** `gold.tire_priced` in Python (`src/pipeline/gold_refresh.py`): it reads each **active** master row, runs `pricing_engine.price_row` using `config/pricing_config.yaml`, and inserts the result with **`pricing_config_version`** and **`computed_at`**.
+
+You can inspect the same data in any of these ways:
+
+1. **SQL (DuckDB CLI or any JDBC/ODBC client)** — connect to `data/warehouse.duckdb`, then for example:
+
+   ```sql
+   SELECT priced_id, master_id, rim_inches, size_raw, brand, pattern,
+          invoice_price, cost, workshop, retail, tyres_shop,
+          pricing_config_version, computed_at
+   FROM gold.tire_priced
+   WHERE brand = 'Continental' AND rim_inches >= 22
+   ORDER BY master_id
+   LIMIT 50;
+   ```
+
+2. **CSV export** — run `python scripts/export_warehouse.py` after a pipeline run; open `data/exports/gold_tire_priced.csv` (or use `scripts/visualize_gold_csv.py` for a quick HTML preview).
+
+The UI in the screenshot is a typical SQL grid (e.g. DBeaver) pointed at the same table—only the query and connection string differ from the commands above.
+
 ## What it does
 
 - Ingests supplier PDFs into `bronze.raw_pdf_extractions`
