@@ -1,0 +1,5 @@
+# After tire_catalog_from_pdf finishes, copy run_id from the Dagster run logs and paste below.
+ops:
+  tire_master_merged_from_staging:
+    config:
+      run_id: "PASTE-RUN-ID-HERE"

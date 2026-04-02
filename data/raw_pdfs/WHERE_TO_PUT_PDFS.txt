@@ -1,0 +1,28 @@
+Put supplier PDFs here for local runs:
+
+  data/raw_pdfs/
+
+Folder layout (batch ingest):
+  data/raw_pdfs/michelin/*.pdf       -> ingest key michelin
+  data/raw_pdfs/continental/*.pdf    -> ingest key continental
+  data/raw_pdfs/hankook/*.pdf        -> ingest key hankook_laufenn (override: --hankook-ingest-brand hankook)
+  data/raw_pdfs/hancook/*.pdf        -> same as hankook/ (folder name typo alias)
+
+One-shot multi-brand run (repo root):
+  python scripts/run_local_pipeline.py --ingest-supplier-folders --export
+
+Merged PDF for humans (same folders / order as batch ingest):
+  python scripts/merge_supplier_pdfs.py
+  # or add:  --merge-supplier-pdfs  to run_local_pipeline.py
+
+Browser dashboard from gold CSV (charts + table preview):
+  python scripts/visualize_gold_csv.py
+  # opens: data/exports/gold_dashboard.html
+
+Examples (single file):
+  data/raw_pdfs/hankook/price_list_apr2025.pdf
+  data/raw_pdfs/michelin/michelin_wholesale.pdf
+  data/raw_pdfs/continental/continental_au.pdf
+
+PDFs are gitignored (*.pdf) so pricing lists are not committed.
+The pipeline will read paths you pass in Dagster config or sensors (later phases).

@@ -1,0 +1,5 @@
+# Usually no config needed (uses config/pricing_config.yaml).
+ops:
+  tire_priced_gold:
+    config:
+      pricing_config_path: ""

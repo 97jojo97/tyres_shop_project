@@ -1,0 +1,13 @@
+# HK LF combined lists (Hankook + Laufenn in one PDF): use ingest_brand: "hankook_laufenn"
+# so each row gets Brand = Laufenn when "Laufenn" appears in the line, else Hankook.
+#
+# Single-brand PDFs: use hankook | laufenn | michelin | continental (see config/extractors.yaml).
+#
+# Run from project root:
+#   dagster asset materialize -m src.definitions --select duckdb_schemas_initialized,tire_catalog_from_pdf -c config/examples/pdf_ingest_run.yaml
+
+ops:
+  tire_catalog_from_pdf:
+    config:
+      pdf_path: "data/raw_pdfs/hankook/HK LF PCLT Price List_2025 july.pdf"
+      ingest_brand: "hankook_laufenn"

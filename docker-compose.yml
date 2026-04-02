@@ -1,0 +1,36 @@
+services:
+  dagster_webserver:
+    build: .
+    command:
+      - dagster-webserver
+      - -h
+      - "0.0.0.0"
+      - -p
+      - "3000"
+      - -w
+      - workspace.yaml
+    ports:
+      - "3000:3000"
+    working_dir: /opt/dagster/app
+    volumes:
+      - .:/opt/dagster/app
+      - dagster_home:/opt/dagster/dagster_home
+    environment:
+      PYTHONPATH: /opt/dagster/app
+      DAGSTER_HOME: /opt/dagster/dagster_home
+      DUCKDB_PATH: /opt/dagster/app/data/warehouse.duckdb
+
+  dagster_daemon:
+    build: .
+    command: dagster-daemon run
+    working_dir: /opt/dagster/app
+    volumes:
+      - .:/opt/dagster/app
+      - dagster_home:/opt/dagster/dagster_home
+    environment:
+      PYTHONPATH: /opt/dagster/app
+      DAGSTER_HOME: /opt/dagster/dagster_home
+      DUCKDB_PATH: /opt/dagster/app/data/warehouse.duckdb
+
+volumes:
+  dagster_home:

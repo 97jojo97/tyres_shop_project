@@ -1,0 +1,107 @@
+Phase 1 verification (Windows PowerShell)
+======================================
+
+Open a terminal in the project folder:
+  cd "c:\Users\han\Downloads\Supply Chain"
+
+1) Install Python dependencies
+------------------------------
+  python -m pip install -r requirements.txt
+
+2) Point Python at this repo (required on Windows so `src` is importable)
+-------------------------------------------------------------------------
+  $env:PYTHONPATH = (Get-Location).Path
+
+3) Validate Dagster can load your Definitions (fast sanity check)
+------------------------------------------------------------------
+  dagster definitions validate -m src.definitions
+  dagster definitions validate -w workspace.yaml
+
+Expected: log lines ending with "Validation successful" and "All code locations passed validation".
+
+4) Optional: open the Dagster UI (confirms web stack, empty asset graph is OK)
+-------------------------------------------------------------------------------
+In the same shell (PYTHONPATH still set):
+  dagster dev -w workspace.yaml
+
+Then open: http://127.0.0.1:3000
+Stop with Ctrl+C.
+
+5) Optional: Docker Compose
+----------------------------
+  docker compose build
+  docker compose up
+
+UI again at http://localhost:3000
+
+Note: the first `docker compose build` can take a long time and download several GB,
+because `unstructured[pdf]` pulls large ML-related wheels. That is normal for the
+current requirements.txt. For Phase 1 checks, steps 1–3 (or 4) on the host are enough.
+
+Troubleshooting
+---------------
+
+ModuleNotFoundError: No module named 'src'
+  → Set PYTHONPATH to the project root (step 2). Cursor terminals sometimes start
+    in a different cwd; confirm with Get-Location.
+
+ModuleNotFoundError: No module named 'dagster'
+  → Run step 1 inside the same Python you use to run dagster (python -m pip ...).
+
+dagster definitions validate fails on import errors
+  → Fix the exception shown in the traceback (usually a typo in definitions.py or
+    a missing package).
+
+Docker: cannot connect to Docker daemon
+  → Start Docker Desktop; wait until it is "running".
+
+Docker build OOM or timeout
+  → Increase Docker memory/disk; or rely on host `dagster definitions validate` for
+    Phase 1 and revisit the image when PDF extraction is wired (we may slim deps).
+
+Phase 2 (DuckDB)
+----------------
+After steps 1–2 above:
+  dagster asset materialize -m src.definitions --select duckdb_schemas_initialized
+
+Requires: python -m pip install duckdb (and free disk space for pip cache).
+
+Creates data/warehouse.duckdb with schemas bronze, silver, gold and tables:
+  bronze.raw_pdf_extractions
+  silver.tire_staging
+  silver.tire_master
+  gold.tire_priced
+
+Or in the UI (dagster dev): Materialize asset "duckdb_schemas_initialized".
+
+Optional: set DUCKDB_PATH to use another file path.
+
+Phase 3 (PDF → bronze + silver staging)
+---------------------------------------
+1) pip install -r requirements.txt   (includes pdfplumber)
+2) Put PDFs under data/raw_pdfs/<brand>/...
+3) Copy and edit config/examples/pdf_ingest_run.yaml — set pdf_path and ingest_brand
+   (hankook | laufenn | michelin | continental per config/extractors.yaml).
+4) Materialize (one line, or use backtick for line break in PowerShell):
+
+   dagster asset materialize -m src.definitions --select duckdb_schemas_initialized,tire_catalog_from_pdf -c config/examples/pdf_ingest_run.yaml
+
+5) Inspect DuckDB:
+
+   python -c "import duckdb; c=duckdb.connect('data/warehouse.duckdb'); print(c.sql('FROM silver.tire_staging LIMIT 5').fetchdf())"
+
+If zero rows: table detection failed — open the PDF, note exact column headers,
+set invoice_column (or pattern_column) in config/extractors.yaml to match.
+
+End-to-end without Dagster materialize (recommended if ``dagster asset materialize`` errors):
+  pip install antlr4-python3-runtime==4.13.2   # fixes some ``--select`` crashes
+  python scripts/run_local_pipeline.py
+  python scripts/run_local_pipeline.py --export
+  python scripts/export_warehouse.py
+
+That prints a ``run_id``, creates data/warehouse.duckdb, merges into tire_master, fills gold.tire_priced.
+``--export`` / ``export_warehouse.py`` writes ``data/exports/*.csv`` (gitignored) for Excel.
+
+Dagster (after ingest): copy run_id from logs → config/examples/merge_run.yaml → materialize merge + gold:
+  dagster asset materialize -m src.definitions --select tire_master_merged_from_staging -c config/examples/merge_run.yaml
+  dagster asset materialize -m src.definitions --select tire_priced_gold -c config/examples/gold_run.yaml

@@ -1,0 +1,113 @@
+# All numeric pricing constants (Excel parity). Code reads this file only.
+version: 3
+
+brands:
+  glede:
+    cost: { multiply_invoice: 0.93 }
+    workshop:
+      rft_divisor: 0.65
+      rim_min: 13
+      rim_13_16_divisor: 0.8
+      rim_gt16_divisor: 0.7
+    retail:
+      rft_divisor: 0.6
+      rim_13_16_divisor: 0.75
+      rim_gt16_divisor: 0.65
+    tyre_shop:
+      rft_divisor: 0.7
+
+  duraturn:
+    cost: { multiply_invoice: 0.93 }
+    workshop:
+      rim_min: 13
+      rim_13_16_divisor: 0.85
+      rim_gt16_divisor: 0.8
+    retail:
+      rim_min: 13
+      rim_13_16_divisor: 0.8
+      rim_gt16_divisor: 0.7
+    tyre_shop:
+      divide_cost: 0.96
+
+  ceat:
+    cost: { multiply_invoice: 0.93 }
+    workshop:
+      rim_min: 13
+      rim_13_16_divisor: 0.8
+      rim_gt16_divisor: 0.7
+    retail:
+      rim_min: 13
+      rim_13_16_divisor: 0.75
+      rim_gt16_divisor: 0.65
+    tyre_shop:
+      empty: true
+
+  michelin:
+    cost: { multiply_invoice: 0.6755 }
+    mc_add:
+      workshop:
+        rim_min: 13
+        band1_max: 15
+        add1: 5
+        band2_max: 18
+        add2: 10
+        add3_workshop: 20
+      retail:
+        rim_min: 13
+        band1_max: 15
+        add1: 5
+        band2_max: 18
+        add2: 10
+        add3_retail_max_rim: 24
+        add3: 20
+    tyre_shop:
+      equals_cost: true
+
+  continental:
+    cost:
+      rim_discount_steps:
+        - { ge: 18, discount: 0.2328 }
+        - { eq: 17, discount: 0.2129 }
+        - { eq: 16, discount: 0.1882 }
+        - { discount: 0.18 }
+    mc_add:
+      workshop:
+        rim_min: 13
+        band1_max: 15
+        add1: 5
+        band2_max: 18
+        add2: 10
+        add3_workshop: 20
+      retail:
+        rim_min: 13
+        band1_max: 15
+        add1: 5
+        band2_max: 18
+        add2: 10
+        add3_retail_max_rim: 24
+        add3: 20
+    tyre_shop:
+      equals_cost: true
+
+  hankook:
+    cost:
+      rim_discount_steps:
+        - { ge: 17, discount: 0.245 }
+        - { discount: 0.195 }
+    workshop:
+      rim_min: 13
+      rim_13_16_invoice: 0.87
+      rim_ge17_invoice: 0.82
+    retail:
+      rim_min: 13
+      rim_13_16_invoice: 0.9
+      rim_ge17_invoice: 0.85
+    tyre_shop:
+      rim_13_16_net: 0.17
+      rim_ge17_net: 0.23
+
+  laufenn:
+    cost: { discount_invoice: 0.17 }
+    workshop: { multiply_invoice: 0.92 }
+    retail: { multiply_invoice: 0.95 }
+    tyre_shop: { multiply_invoice: 0.88 }

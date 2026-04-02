@@ -1,0 +1,32 @@
+# Per-brand PDF → logical columns (Phase 3 will wire these in code).
+# brand_key must match ingest context / pricing_config brand normalization.
+#
+# pattern_column: header text (case-insensitive match + substring fallback).
+# invoice_column: exact header; if null, first column whose header contains a keyword below.
+# invoice_header_keywords: optional override for price-column detection.
+
+brands:
+  # Combined HK + Laufenn price books (e.g. "HK LF PCLT ..."): same table layout, mixed brands per row.
+  hankook_laufenn:
+    pattern_column: "Product"
+    invoice_column: "Invoice Price"
+    # Optional: if the PDF adds a "Brand" column, set e.g. brand_column: "Brand" (uncomment and fix header).
+    # brand_column: "Brand"
+    brand_detection:
+      method: substring_in_row
+      rules:
+        - match: "Laufenn"
+          brand: "Laufenn"
+      default_brand: "Hankook"
+  hankook:
+    pattern_column: "Product"
+    invoice_column: "Invoice Price"
+  laufenn:
+    pattern_column: "Product"
+    invoice_column: "Invoice Price"
+  michelin:
+    pattern_column: "Description"
+    invoice_column: "List Price (RM)"
+  continental:
+    pattern_column: "pattern"
+    invoice_column: "INVOICE PRICE (MYR)"
